@@ -14,8 +14,9 @@ form h2{margin:14px 0 0;font-size:18px;color:#143b70;border-bottom:1px solid #e2
 .signs{display:flex;justify-content:space-between;margin-top:calc(2*var(--u));text-align:center}.signs div{display:flex;flex-direction:column;align-items:center}.signs i{height:calc(9*var(--u));display:flex;align-items:flex-end;font-style:normal;color:#12295c}.signs img{max-height:100%;max-width:calc(24*var(--u))}
 .rules{text-align:center;padding:calc(2*var(--u)) 0 calc(3*var(--u))}.rules b{display:inline-block;border:1px solid #111;border-radius:50%;padding:calc(.8*var(--u)) calc(3*var(--u))}.rules ol{text-align:left;margin:calc(1*var(--u)) 0 0;padding-left:calc(3*var(--u));font-size:calc(1.9*var(--u));line-height:1.4}
 @media(max-width:520px){.row{grid-template-columns:1fr 1fr}.application{padding:14px}.application .card-title .submit{padding:10px 14px}}
-@page{size:A4;margin:12mm}
-@media print{:root,body{background:#fff}.topbar,.intro,.formcard,.application .card-title{display:none!important}main{max-width:none;margin:0;padding:0}.application{border:0;box-shadow:none;border-radius:0;margin:0;padding:0}.sheetwrap{border:1.5px solid #111;overflow:visible}.sheet{--u:1.85mm;container-type:normal}.sheet tr,.signs,.rules{break-inside:avoid}}
+/* one performa fills the left half of a landscape A4 sheet (A5 size) */
+@page{size:A4 landscape;margin:6mm}
+@media print{:root,body{background:#fff}.topbar,.intro,.formcard,.application .card-title{display:none!important}main{max-width:none;margin:0;padding:0}.application{border:0;box-shadow:none;border-radius:0;margin:0;padding:0}.sheetwrap{border:1.5px solid #111;overflow:visible;width:135mm;box-sizing:content-box}.sheet{--u:1.35mm;container-type:normal}.sheet tr,.signs,.rules{break-inside:avoid}}
 input,select{min-width:0}@media(max-width:520px){input[type=date]{padding:12px 6px}}
 .sheet.group .line{margin-top:calc(4.6*var(--u));font-size:calc(2.4*var(--u))}.sheet.group header img{width:calc(11*var(--u))}.sheet.group header div{padding-right:0}.sheet.group .half{margin-right:55%}.sheet.group .signline{align-items:flex-end}.signline img{display:block;margin:0 auto;height:calc(7*var(--u))}.sheet.group .signs{margin-top:calc(5*var(--u));padding-bottom:calc(3*var(--u))}
 .sheet.group h3{font-size:calc(4.3*var(--u));white-space:nowrap}
