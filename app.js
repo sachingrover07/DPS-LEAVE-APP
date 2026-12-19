@@ -152,7 +152,7 @@ function build(){
   $('sheet').classList.toggle('group',!teaching());
   if(!teaching()){
     $('sheet').innerHTML=`
-    <header><img src="crest-group.png" alt=""><div><h3>DASMESH GROUP OF SCHOOLS<br>FDK/KKP/BRG</h3><b class="box">Leave Performa</b></div></header>
+    <header><img src="crest-group.png?v=4" alt=""><div><h3>DASMESH GROUP OF SCHOOLS<br>FDK/KKP/BRG</h3><b class="box">Leave Performa</b></div></header>
     <p class="line it">Block ${f('NON-TEACHING')}</p>
     <p class="line">Sir/Ma'am</p>
     <p class="line">I ${esc($('title').value)} ${f(val('name'))}</p>
@@ -165,7 +165,7 @@ function build(){
     return;
   }
   $('sheet').innerHTML=`
-    <header><img src="crest.png" alt=""><div><h3>DASMESH PUBLIC SCHOOL<br>FARIDKOT</h3><b class="box">Leave Performa</b></div></header>
+    <header><img src="crest.png?v=4" alt=""><div><h3>DASMESH PUBLIC SCHOOL<br>FARIDKOT</h3><b class="box">Leave Performa</b></div></header>
     <p class="line it">Block ${f(block.value.replace(' BLOCK',''))}</p>
     <p class="line">Sir/Ma'am</p>
     <p class="line">I ${esc($('title').value)} ${f(val('name'),'big')} Designation ${f(chosen($('designation')))}</p>
