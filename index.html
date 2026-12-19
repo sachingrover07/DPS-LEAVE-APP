@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#143b70">
+  <meta name="description" content="DPS LEAVE staff leave application">
+  <title>DPS LEAVE</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><span class="crest">D</span><span><strong>DPS LEAVE</strong><small>Staff leave application</small></span></div><button id="installBtn" class="install" hidden>Install app</button></header>
+  <main>
+    <section class="intro"><p class="eyebrow">STAFF PORTAL</p><h1>Leave application</h1><p>Fill in your details and submit your leave request.</p></section>
+    <section class="card" aria-labelledby="form-title">
+      <div class="card-title"><div><h2 id="form-title">Request leave</h2><p>Fields marked * are required.</p></div><span class="secure">🔒 Private</span></div>
+      <div class="notice" id="setupNotice">App preview: Google sign-in and email delivery need to be connected before staff submissions are enabled.</div>
+      <form id="leaveForm">
+        <label>Staff name *<input id="name" name="name" autocomplete="name" required maxlength="100" placeholder="Your full name"></label>
+        <label>Gmail address *<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@gmail.com"></label>
+        <label>School block *<select id="block" name="block" required><option value="">Select your block</option><option>1–2 Block</option><option>3–4 Block</option><option>5–6 Block</option><option>7–8 Block</option><option>9–10 Block</option><option>XI–XII Block</option><option>Non-Teaching</option></select></label>
+        <div class="row"><label>From date *<input id="fromDate" name="fromDate" type="date" required></label><label>To date *<input id="toDate" name="toDate" type="date" required></label></div>
+        <label>Reason for leave *<textarea id="reason" name="reason" rows="4" required maxlength="1000" placeholder="Briefly explain the reason"></textarea><small class="hint">Please do not enter PAN, passwords, or other sensitive information.</small></label>
+        <button class="submit" type="submit">Submit leave request</button>
+        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <p class="footnote">Submitting this form will send your request to the school office once the app is connected.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
