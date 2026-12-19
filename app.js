@@ -222,6 +222,7 @@ sendBtn.addEventListener('click',async()=>{
     sendBtn.textContent='Sent ✓';
     tell(res.email===false?'Saved in the school sheet, but the email did not go. Please inform the school.':'Your leave request has reached the school.',res.email!==false);
     try{$('remember').checked?localStorage.setItem(CKEY,code):localStorage.removeItem(CKEY);}catch{}
+    if($('remember').checked)dispatchEvent(new CustomEvent('leave-sent',{detail:mine}));
     return;
   }
   sendBtn.disabled=false;sendBtn.textContent='Send to school';

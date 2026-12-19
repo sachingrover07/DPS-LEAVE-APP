@@ -10,12 +10,28 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png?v=4">
   <link rel="apple-touch-icon" href="icon-192.png?v=4">
-  <link rel="stylesheet" href="style.css?v=6">
+  <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
   <header class="topbar"><div class="brand"><img class="crest" src="crest.png?v=4" alt="" width="36" height="42"><span><strong>DPS LEAVE</strong><small>Dasmesh Public School, Faridkot</small></span></div><button id="installBtn" class="install go" type="button" hidden>Install app</button></header>
   <main>
     <section class="intro"><h1>Leave Performa</h1><p>Fill this in, sign with your finger, then send it, print it or save it as PDF.</p></section>
+    <details class="card formcard mine" id="mineBox">
+      <summary><b>My leaves</b><span id="mineCount"></span></summary>
+      <p class="hint" id="mineNone">Leaves you send from this phone are kept here. Add the older ones below.</p>
+      <ul class="added" id="mineList"></ul>
+      <button class="submit addbtn" id="mineExcel" type="button" hidden>Download Excel</button>
+      <details class="old"><summary>Add an old leave</summary>
+        <form id="oldForm" novalidate>
+          <div class="row"><label>From<input id="oldFrom" type="date"></label><label>To<input id="oldTo" type="date"></label></div>
+          <label>Days<input id="oldDays" type="number" min="0.5" max="365" step="0.5" inputmode="decimal"></label>
+          <label>Reason<input id="oldReason" maxlength="80" list="oldReasons"></label><datalist id="oldReasons"></datalist>
+          <p class="feedback" id="oldMsg" role="alert"></p>
+          <button class="submit" type="submit">Add to my leaves</button>
+        </form>
+      </details>
+      <p class="hint">This is your own record on this phone. The school's sheet is the final count.</p>
+    </details>
     <section class="card formcard">
       <div class="notice" id="notSending">This app does not send your leave to the school yet. Please print the performa or share the PDF yourself.</div>
       <form id="leaveForm" novalidate>
@@ -65,7 +81,7 @@
         <div class="signwrap"><canvas id="sign" aria-label="Sign here with your finger"></canvas><button class="install" id="clearSign" type="button">Clear</button></div>
         <small class="hint">You can also leave this empty and sign on the printed paper.</small>
 
-        <label class="check"><input id="remember" type="checkbox" checked><span>Remember my details and periods on this phone (not the reason or signature)</span></label>
+        <label class="check"><input id="remember" type="checkbox" checked><span>Remember my details, periods and sent leaves on this phone (not the signature)</span></label>
         <button class="submit" type="submit">Make leave performa</button>
         <p class="feedback" id="feedback" role="alert"></p>
       </form>
@@ -82,6 +98,7 @@
     </section>
   </main>
   <dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Install DPS LEAVE</h2><ol id="installSteps"></ol><button id="installClose" class="submit" type="button">OK</button></dialog>
-  <script src="app.js?v=6"></script>
+  <script src="app.js?v=7"></script>
+  <script src="record.js?v=7"></script>
 </body>
 </html>

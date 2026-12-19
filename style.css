@@ -42,3 +42,7 @@ dialog{border:0;border-radius:16px;padding:22px;width:min(400px,calc(100vw - 32p
 .sheet .work-title{font-size:calc(2.4*var(--u));margin-top:calc(2.4*var(--u))}.sheet .fill.big{flex:1.25}.sheet:not(.group) .signs{margin-top:0}.sheet:not(.group) .signs i{height:calc(8*var(--u))}.sheet .rules{padding:calc(1.2*var(--u)) 0 calc(1.6*var(--u))}
 .sheet .signs{font-size:calc(2.4*var(--u))}.sheet .rules ol{font-size:calc(2.2*var(--u))}
 .sheet.group .line{font-size:calc(2.9*var(--u));margin-top:calc(4.6*var(--u))}.sheet.group h3{font-size:calc(4.7*var(--u))}.sheet.group .signs{font-size:calc(2.6*var(--u))}
+/* my leaves */
+.mine{margin-bottom:18px}.mine summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:2px 12px;justify-content:space-between;align-items:center;min-height:32px;color:#143b70;list-style:none}.mine summary::-webkit-details-marker{display:none}.mine>summary b{font-size:18px}.mine>summary b::after{content:" ▾"}.mine[open]>summary b::after{content:" ▴"}.mine>summary span{color:#176b42;font-weight:700;font-size:14px}
+.mine>*+*{margin-top:12px}.mine .added li{border-left-color:#2869b2}.mine .added label{cursor:default}.mine>.submit{width:100%}
+.old summary{font-weight:650;text-decoration:underline;justify-content:flex-start;min-height:40px}.old form{display:grid;gap:12px;margin-top:8px}.old .row{margin:0}#oldReason{text-transform:uppercase}.old .feedback:empty{display:none}
