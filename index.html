@@ -9,10 +9,10 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icon-192.png">
   <link rel="apple-touch-icon" href="icon-192.png">
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-  <header class="topbar"><div class="brand"><img class="crest" src="crest.png" alt="" width="36" height="42"><span><strong>DPS LEAVE</strong><small>Dasmesh Public School, Faridkot</small></span></div><button id="installBtn" class="install" type="button" hidden>Install app</button></header>
+  <header class="topbar"><div class="brand"><img class="crest" src="crest.png" alt="" width="36" height="42"><span><strong>DPS LEAVE</strong><small>Dasmesh Public School, Faridkot</small></span></div><button id="installBtn" class="install go" type="button" hidden>Install app</button></header>
   <main>
     <section class="intro"><h1>Leave Performa</h1><p>Fill this in, sign with your finger, then send it, print it or save it as PDF.</p></section>
     <section class="card formcard">
@@ -80,6 +80,7 @@
       <div class="sheetwrap"><article id="sheet" class="sheet"></article></div>
     </section>
   </main>
-  <script src="app.js?v=2"></script>
+  <dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Install DPS LEAVE</h2><ol id="installSteps"></ol><button id="installClose" class="submit" type="button">OK</button></dialog>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

@@ -235,7 +235,24 @@ form.addEventListener('input',stale);form.addEventListener('click',e=>{if(e.targ
 $('printBtn').addEventListener('click',()=>window.print());
 
 /* install */
-let installPrompt;const installBtn=$('installBtn');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;installBtn.hidden=false;});
-installBtn.addEventListener('click',async()=>{if(!installPrompt)return;await installPrompt.prompt();installPrompt=null;installBtn.hidden=true;});
+/* always offered in the browser: the real prompt where the phone has one, else the steps for that phone */
+let installPrompt;const installBtn=$('installBtn'),help=$('installHelp'),ua=navigator.userAgent;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function installWay(){
+  const ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  if(/FBAN|FBAV|Instagram|WhatsApp|; wv\)/.test(ua))return ios
+    ?['Open this page in Safari first (use the menu of this app).','Tap the Share button.','Tap "Add to Home Screen", then Add.']
+    :['Tap the ⋮ menu at the top.','Tap "Open in Chrome".','Then tap "Install app" again.'];
+  if(ios)return['Tap the Share button (square with an arrow) in the browser.','Scroll down and tap "Add to Home Screen".','Tap Add. The DPS LEAVE icon comes on your phone.'];
+  if(/Android/.test(ua))return['Tap the ⋮ menu of the browser.','Tap "Install app" or "Add to Home screen".','Tap Install. The DPS LEAVE icon comes on your phone.','Already installed? Open it from the icon on your phone.'];
+  return['In Chrome or Edge, click the install icon at the right end of the address bar.','Click Install.','Already installed? Open it from your desktop or Start menu.'];
+}
+installBtn.hidden=standalone();
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden=true;});
+installBtn.addEventListener('click',async()=>{
+  if(installPrompt){const p=installPrompt;installPrompt=null;await p.prompt();return;}
+  $('installSteps').innerHTML=installWay().map(t=>`<li>${esc(t)}</li>`).join('');help.showModal();
+});
+$('installClose').addEventListener('click',()=>help.close());
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
