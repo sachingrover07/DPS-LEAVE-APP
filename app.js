@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id);
 const form=$('leaveForm'),from=$('fromDate'),to=$('toDate'),days=$('days'),block=$('block'),feedback=$('feedback');
 /* web app address of the school's Google Sheet; empty = sending is switched off */
-const SEND_URL='https://script.google.com/macros/s/AKfycbwFLBFDAUUICA0ZSK6cizfVJMi9PMwV5trvmkoUpxOUDTaPG5RW8whwqBYsSIWKBTYKSg/exec';
+const SEND_URL='https://script.google.com/macros/s/AKfycbxnals2R1uA10ct_u2X0zl8SqSOY7tca7C2N_sBzi6DJMZFLdNlmzQzmU_mwfm-CT4GgQ/exec';
 const KEY='dps-leave-me',ME=['block','title','name','designation','designationOther','kind','subject','subjectOther'],MAX_PERIODS=20;
 const iso=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
