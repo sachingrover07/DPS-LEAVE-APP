@@ -5,7 +5,7 @@
  * Keep the school code only in the Settings tab, never in this file.
  * @OnlyCurrentDoc
  */
-var APP = 'https://sachingrover07.github.io/DPS-LEAVE-APP/';
+var APP = 'https://leave.stockmarketguruji.co.in/';
 var HEAD = ['Received', 'Name', 'Designation', 'Block', 'Subject', 'From', 'To', 'Days', 'Leaves in month', 'Reason', 'Periods', 'Email', 'ID', 'PDF'];
 var COL = { email: 12, id: 13, pdf: 14 }; // new columns go at the end, so old rows stay right
 var FOLDER = 'DPS Leave Performas';
