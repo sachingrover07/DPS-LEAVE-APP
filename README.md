@@ -4,23 +4,24 @@ Phone-friendly installable PWA starter for school staff leave requests.
 
 ## Included
 
-- Mobile-first leave form with the seven school blocks
-- Name, Gmail address, leave dates, and reason fields
-- Date-range validation and basic offline app shell
-- Installable PWA manifest and service worker
-- No PAN field
+- The school's printed Leave Performa as a phone form: block, name, designation, subject, dates, days, reason
+- Period-wise work table (up to 20 entries). Each teacher adds their periods once; the phone remembers class, period and subject, and the teacher ticks the ones missed. Mother Teacher can be chosen in the 1–2 and 3–4 blocks. Class, designation, period, subject and reason lists are at the top of `app.js`, for teaching staff
+- Non-Teaching staff get the shorter Dasmesh Group of Schools performa
+- Finger signature, and an A4 print / PDF that looks like the paper performa
+- Staff details can be remembered on the phone (never the reason or signature)
+- Installable PWA with a network-first offline copy
 
-## Important: preview only
+## Sending to the school
 
-The form currently does not submit or store staff information. Before real use, connect Google sign-in and a secure backend. The backend should validate the signed-in employee, save requests with access controls, and email the school inbox. Never put Gmail passwords, API keys, or service credentials in browser JavaScript or this repository.
+`apps-script/Code.gs` runs inside the school's own Google Sheet. It checks the school code, saves the request in the `Leaves` tab and emails the school with the performa as a PDF.
 
-## Recommended setup before launch
+1. In the school's Google account make a new Google Sheet, then open Extensions > Apps Script and paste `apps-script/Code.gs`.
+2. Run `setup` once and allow the permissions.
+3. Fill in the school code and email in the `Settings` tab of the Sheet.
+4. Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone".
+5. Put the web app address in `SEND_URL` at the top of `app.js`. While it is empty the app only prints.
 
-1. Create a Google Firebase project and enable Google Authentication.
-2. Restrict sign-in to the school's approved employee accounts or domain, if available.
-3. Add a database with rules that allow staff to create and view only their own requests, and allow authorized school admins to review them.
-4. Add a server-side email function to send request notifications to `dasmeshteachers@gmail.com`; store mail credentials in the hosting provider's secret manager.
-5. Publish over HTTPS, add real app icons, and test sign-in, request delivery, and phone installation before sharing with staff.
+The school code and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. The code keeps outsiders out; it does not prove which staff member sent a request.
 
 ## Run locally
 

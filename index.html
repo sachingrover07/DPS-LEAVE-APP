@@ -4,34 +4,82 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#143b70">
-  <meta name="description" content="DPS LEAVE staff leave application">
+  <meta name="description" content="Dasmesh Public School, Faridkot: staff leave performa">
   <title>DPS LEAVE</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="crest">D</span><span><strong>DPS LEAVE</strong><small>Staff leave application</small></span></div><button id="installBtn" class="install" hidden>Install app</button></header>
+  <header class="topbar"><div class="brand"><img class="crest" src="crest.png" alt="" width="36" height="42"><span><strong>DPS LEAVE</strong><small>Dasmesh Public School, Faridkot</small></span></div><button id="installBtn" class="install" type="button" hidden>Install app</button></header>
   <main>
-    <section class="intro"><p class="eyebrow">STAFF PORTAL</p><h1>Leave application</h1><p>Fill in your details and submit your leave request.</p></section>
-    <section class="card" aria-labelledby="form-title">
-      <div class="card-title"><div><h2 id="form-title">Request leave</h2><p>Fields marked * are required.</p></div><span class="secure">🔒 Private</span></div>
-      <div class="notice" id="setupNotice">Preview mode: fill the form to create a formatted leave application. Gmail sign-in and email delivery will be connected before real submissions.</div>
-      <form id="leaveForm">
-        <label>Staff name *<input id="name" name="name" autocomplete="name" required maxlength="100" placeholder="Your full name"></label>
-        <label>Gmail address *<input id="email" name="email" type="email" autocomplete="email" required maxlength="254" placeholder="name@gmail.com"></label>
-        <label>School block *<select id="block" name="block" required><option value="">Select your block</option><option>1–2 Block</option><option>3–4 Block</option><option>5–6 Block</option><option>7–8 Block</option><option>9–10 Block</option><option>XI–XII Block</option><option>Non-Teaching</option></select></label>
-        <div class="row"><label>From date *<input id="fromDate" name="fromDate" type="date" required></label><label>To date *<input id="toDate" name="toDate" type="date" required></label></div>
-        <label>Reason for leave *<textarea id="reason" name="reason" rows="4" required maxlength="1000" placeholder="Briefly explain the reason"></textarea><small class="hint">Please do not enter PAN, passwords, or other sensitive information.</small></label>
-        <button class="submit" type="submit">Create application preview</button>
-        <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
+    <section class="intro"><h1>Leave Performa</h1><p>Fill this in, sign with your finger, then send it, print it or save it as PDF.</p></section>
+    <section class="card formcard">
+      <div class="notice" id="notSending">This app does not send your leave to the school yet. Please print the performa or share the PDF yourself.</div>
+      <form id="leaveForm" novalidate>
+        <h2>Your details</h2>
+        <label>Block *<select id="block" required><option value="">SELECT YOUR BLOCK</option><option>1–2 BLOCK</option><option>3–4 BLOCK</option><option>5–6 BLOCK</option><option>7–8 BLOCK</option><option>9–10 BLOCK</option><option>XI–XII BLOCK</option><option>NON-TEACHING</option></select></label>
+        <div class="row name">
+          <label>Title *<select id="title"><option>Ms</option><option>Mr</option></select></label>
+          <label>Full name *<input id="name" autocomplete="name" required maxlength="60"></label>
+        </div>
+        <label>Designation *<select id="designation" required></select><input id="designationOther" class="other" maxlength="40" placeholder="Type designation" aria-label="Type your designation" hidden></label>
+        <div class="row teach">
+          <label id="kindBox" hidden>Teacher type *<select id="kind"><option>SUBJECT TEACHER</option><option>MOTHER TEACHER</option></select></label>
+          <label id="subjectBox">Subject *<select id="subject" required></select><input id="subjectOther" class="other" maxlength="25" placeholder="Type subject" aria-label="Type your subject" hidden></label>
+        </div>
+
+        <h2>Leave</h2>
+        <div class="row">
+          <label>From *<input id="fromDate" type="date" required></label>
+          <label>To *<input id="toDate" type="date" required></label>
+        </div>
+        <div class="row">
+          <label>Days needed *<input id="days" type="number" inputmode="decimal" min="0.5" max="365" step="0.5" required><small class="hint">Counted from the dates. Change it if needed.</small></label>
+          <label class="teach">Leaves this month<input id="monthLeaves" type="number" inputmode="decimal" min="0" max="31" step="0.5"></label>
+        </div>
+        <label>Reason *<select id="reason" required></select><input id="reasonOther" class="other" maxlength="90" placeholder="Type your reason" aria-label="Type your reason" hidden></label>
+
+        <div class="teach work">
+          <h2>Work in my absence</h2>
+          <p class="sub" id="firstTime">Add your periods once. This phone will remember them for your next leave.</p>
+          <div id="mine" hidden><h3>My periods</h3><p class="sub">Tick the periods you will miss. Press Edit to write the topic or homework.</p>
+          <ol id="added" class="added" aria-label="Periods added"></ol>
+          </div>
+          <h3 id="boxTitle">Add a period</h3>
+          <div class="period" id="entry">
+            <div><label>Class/Sec<input data-k="cls" maxlength="16" placeholder="e.g. 5 Red" autocapitalize="characters" autocomplete="off"></label>
+            <div class="classes" id="classes" role="group" aria-label="Pick the class"></div><div class="classes streams" id="streams" role="group" aria-label="Pick the stream" hidden></div><small class="hint" id="clsHint"></small></div>
+            <label>Period<select data-k="per"></select></label>
+            <label>Subject<select data-k="sub"></select><input class="other" maxlength="25" placeholder="Type subject" aria-label="Type the subject" hidden></label>
+            <label>Topic to be taught<input data-k="topic" maxlength="80"></label>
+            <label>H.W. to be given<input data-k="hw" maxlength="80"></label>
+            <p class="feedback" id="entryMsg" role="alert" hidden></p>
+            <button class="submit addbtn" id="addPeriod" type="button">+ Add</button>
+          </div>
+        </div>
+
+        <h2>Signature</h2>
+        <div class="signwrap"><canvas id="sign" aria-label="Sign here with your finger"></canvas><button class="install" id="clearSign" type="button">Clear</button></div>
+        <small class="hint">You can also leave this empty and sign on the printed paper.</small>
+
+        <label class="check"><input id="remember" type="checkbox" checked><span>Remember my details and periods on this phone (not the reason or signature)</span></label>
+        <button class="submit" type="submit">Make leave performa</button>
+        <p class="feedback" id="feedback" role="alert"></p>
       </form>
     </section>
-    <section class="card application" id="applicationPreview" hidden aria-labelledby="application-title">
-      <div class="card-title"><div><h2 id="application-title">Leave application preview</h2><p>Review the application before it is submitted.</p></div><button id="printBtn" class="install" type="button">Print / Save PDF</button></div>
-      <article id="letter" class="letter"></article>
+
+    <section class="card application" id="applicationPreview" hidden>
+      <div class="card-title"><h2>Your performa</h2><button id="printBtn" class="submit" type="button">Print / Save PDF</button></div>
+      <div class="sendbox" id="sendBox" hidden>
+        <label>School code<input id="schoolCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <button id="sendBtn" class="submit" type="button">Send to school</button>
+        <p class="feedback" id="sendMsg" role="status" aria-live="polite"></p>
+      </div>
+      <div class="sheetwrap"><article id="sheet" class="sheet"></article></div>
     </section>
-    <p class="footnote">This preview does not send or store a request yet.</p>
   </main>
-  <script src="app.js"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>
