@@ -1,19 +1,20 @@
 /**
- * DPS LEAVE: saves each leave request in this Google Sheet and emails it to the school.
+ * DPS LEAVE: saves each leave request in this Google Sheet, keeps the performa PDF in
+ * Google Drive and emails it to the school.
  * 1. Run "setup" once.  2. Fill in the Settings tab.  3. Deploy as a web app.
  * Keep the school code only in the Settings tab, never in this file.
  * @OnlyCurrentDoc
  */
 var APP = 'https://sachingrover07.github.io/DPS-LEAVE-APP/';
-var HEAD = ['Received', 'Name', 'Designation', 'Block', 'Subject', 'From', 'To', 'Days', 'Leaves in month', 'Reason', 'Periods', 'Email', 'ID'];
+var HEAD = ['Received', 'Name', 'Designation', 'Block', 'Subject', 'From', 'To', 'Days', 'Leaves in month', 'Reason', 'Periods', 'Email', 'ID', 'PDF'];
+var COL = { email: 12, id: 13, pdf: 14 }; // new columns go at the end, so old rows stay right
+var FOLDER = 'DPS Leave Performas';
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var leaves = ss.getSheetByName('Leaves') || ss.insertSheet('Leaves');
-  if (leaves.getLastRow() === 0) {
-    leaves.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#143b70').setFontColor('#ffffff');
-    leaves.setFrozenRows(1);
-  }
+  leaves.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#143b70').setFontColor('#ffffff');
+  leaves.setFrozenRows(1);
   var set = ss.getSheetByName('Settings') || ss.insertSheet('Settings');
   if (set.getLastRow() === 0) {
     set.getRange('B1:B2').setNumberFormat('@');
@@ -27,6 +28,7 @@ function setup() {
   // Asks for every permission now, so staff never meet a permission error later.
   MailApp.getRemainingDailyQuota();
   logo_('crest.png');
+  folder_();
 }
 
 function doGet() { return ContentService.createTextOutput('DPS LEAVE is working.'); }
@@ -73,7 +75,7 @@ function receive_(e) {
     // The same request sent twice (weak network) is saved and emailed once.
     var last = sheet.getLastRow(), from = Math.max(2, last - 199);
     if (last >= 2) {
-      var ids = sheet.getRange(from, HEAD.length - 1, last - from + 1, 2).getValues();
+      var ids = sheet.getRange(from, COL.email, last - from + 1, 2).getValues();
       for (var i = 0; i < ids.length; i++) if (ids[i][1] === r.id) return { ok: true, again: true, email: ids[i][0] !== 'NOT SENT' };
     }
     row = last + 1;
@@ -81,17 +83,32 @@ function receive_(e) {
       new Date(), cell_(r.title + ' ' + r.name), cell_(r.designation), cell_(r.block), cell_(r.subject),
       Utilities.parseDate(r.from, tz, 'yyyy-MM-dd'), Utilities.parseDate(r.to, tz, 'yyyy-MM-dd'),
       Number(r.days), r.monthLeaves === '' ? '' : Number(r.monthLeaves), cell_(r.reason),
-      cell_(r.periods.map(function (p) { return p.per + ': ' + [p.cls, p.sub].filter(String).join(' '); }).join(', ')), 'SENDING', r.id
+      cell_(r.periods.map(function (p) { return p.per + ': ' + [p.cls, p.sub].filter(String).join(' '); }).join(', ')), 'SENDING', r.id, ''
     ]]);
     sheet.getRange(row, 1).setNumberFormat('dd/mm/yyyy hh:mm');
     sheet.getRange(row, 6, 1, 2).setNumberFormat('dd/mm/yyyy');
     SpreadsheetApp.flush();
   } finally { lock.releaseLock(); }
 
-  var sent = false;
-  try { sendMail_(r, to); sent = true; } catch (err) { console.error(err); }
-  sheet.getRange(row, 12).setValue(sent ? 'SENT' : 'NOT SENT');
+  // The row is safe now. A problem with the PDF, Drive or the email must not lose the request.
+  var pdf = null, sent = false;
+  try { pdf = pdf_(r); } catch (err) { console.error(err); }
+  if (pdf) try {
+    var url = folder_().createFile(pdf).getUrl();
+    sheet.getRange(row, COL.pdf).setRichTextValue(SpreadsheetApp.newRichTextValue().setText('Open PDF').setLinkUrl(url).build());
+  } catch (err) { console.error(err); }
+  try { sendMail_(r, to, pdf); sent = true; } catch (err) { console.error(err); }
+  sheet.getRange(row, COL.email).setValue(sent ? 'SENT' : 'NOT SENT');
   return { ok: true, email: sent };
+}
+
+// The Drive folder for the PDFs. It is private to this Google account unless the school shares it.
+function folder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('folder');
+  if (id) try { var f = DriveApp.getFolderById(id); if (!f.isTrashed()) return f; } catch (x) { /* deleted: make a new one */ }
+  var made = DriveApp.createFolder(FOLDER);
+  props.setProperty('folder', made.getId());
+  return made;
 }
 
 // Takes only the fields we know, in the sizes we expect.
@@ -123,14 +140,17 @@ function logo_(file) {
   try { return 'data:image/png;base64,' + Utilities.base64Encode(UrlFetchApp.fetch(APP + file).getContent()); } catch (x) { return ''; }
 }
 
-function sendMail_(r, to) {
+function pdf_(r) {
+  return Utilities.newBlob(performa_(r), 'text/html', 'performa.html').getAs('application/pdf')
+    .setName('Leave-Performa-' + r.name.replace(/[^A-Z0-9]+/g, '-') + '-' + r.from + '.pdf');
+}
+
+function sendMail_(r, to, pdf) {
   if (!to) throw new Error('No email in the Settings tab');
   var who = r.title + ' ' + r.name, when = dmy_(r.from) + (r.to === r.from ? '' : ' to ' + dmy_(r.to));
-  var pdf = Utilities.newBlob(performa_(r), 'text/html', 'performa.html').getAs('application/pdf')
-    .setName('Leave-Performa-' + r.name.replace(/[^A-Z0-9]+/g, '-') + '-' + r.from + '.pdf');
   MailApp.sendEmail({
     to: to, name: 'DPS LEAVE', subject: 'Leave request: ' + who + ', ' + r.block + ', ' + when,
-    body: lines_(r).map(function (l) { return l[0] + ': ' + l[1]; }).join('\n'), htmlBody: mailHtml_(r), attachments: [pdf]
+    body: lines_(r).map(function (l) { return l[0] + ': ' + l[1]; }).join('\n'), htmlBody: mailHtml_(r, !!pdf), attachments: pdf ? [pdf] : []
   });
 }
 
@@ -151,11 +171,11 @@ function grid_(r, css) {
     }).join('') + '</table>';
 }
 
-function mailHtml_(r) {
+function mailHtml_(r, hasPdf) {
   return '<div style="font-family:Arial,sans-serif;font-size:14px;color:#17253a"><table cellpadding="4">' + lines_(r).map(function (l) {
     return '<tr><td style="color:#5d6b7d">' + l[0] + '</td><td><b>' + esc_(l[1]) + '</b></td></tr>';
   }).join('') + '</table>' + (r.periods.length ? '<p><b>Periods to cover</b></p>' + grid_(r, 'font-size:13px;text-align:left') : '') +
-    '<p style="color:#5d6b7d">The performa is attached as a PDF.</p></div>';
+    '<p style="color:#5d6b7d">' + (hasPdf ? 'The performa is attached as a PDF.' : 'The PDF could not be made this time.') + '</p></div>';
 }
 
 // The printed performa. Tables only: Google's PDF maker ignores modern layout.

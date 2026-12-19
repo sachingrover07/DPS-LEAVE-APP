@@ -13,13 +13,15 @@ Phone-friendly installable PWA starter for school staff leave requests.
 
 ## Sending to the school
 
-`apps-script/Code.gs` runs inside the school's own Google Sheet. It checks the school code, saves the request in the `Leaves` tab and emails the school with the performa as a PDF.
+`apps-script/Code.gs` runs inside the school's own Google Sheet. It checks the school code, saves the request in the `Leaves` tab, keeps the performa PDF in the `DPS Leave Performas` folder in Drive (linked from the row) and emails it to the school.
 
 1. In the school's Google account make a new Google Sheet, then open Extensions > Apps Script and paste `apps-script/Code.gs`.
 2. Run `setup` once and allow the permissions.
 3. Fill in the school code and email in the `Settings` tab of the Sheet.
 4. Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone".
 5. Put the web app address in `SEND_URL` at the top of `app.js`. While it is empty the app only prints.
+
+After changing `Code.gs`: paste it again, run `setup`, then Deploy > Manage deployments > Edit > Version: New version. This keeps the same address.
 
 The school code and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. The code keeps outsiders out; it does not prove which staff member sent a request.
 
