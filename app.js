@@ -13,7 +13,7 @@ const NTH=['1ST','2ND','3RD','4TH','5TH','6TH','7TH','8TH','9TH','10TH'];
 const PERIODS=NTH;
 const CLASSES=['1','2','3','4','5','6','7','8','9','10','XI','XII'];
 const STREAMS=['MEDICAL','NON MEDICAL','COMMERCE'];
-const TEACHING_JOBS=['TEACHER','PRT','TGT','PGT','DPE','COMPUTER TEACHER','MUSIC TEACHER','ART TEACHER','DANCE TEACHER','LIBRARIAN','CO-ORDINATOR','VICE PRINCIPAL','OTHER'];
+const TEACHING_JOBS=['TEACHER','PRT','TGT','PGT','DPE','COMPUTER TEACHER','MUSIC TEACHER','ART TEACHER','DANCE TEACHER','LIBRARIAN','CO-ORDINATOR','VICE PRINCIPAL','ADMIN','IT HEAD','EDP HEAD','SUPERVISOR','OTHER'];
 const OTHER_JOBS=['DPE','ADMIN','IT HEAD','EDP HEAD','SUPERVISOR','CLERK','ACCOUNTANT','RECEPTIONIST','COMPUTER OPERATOR','LIBRARIAN','LAB ATTENDANT','NURSE','PEON','DRIVER','CONDUCTOR','HELPER','SECURITY GUARD','GARDENER','SWEEPER','ELECTRICIAN','OTHER'];
 const SUBJECTS=['ENGLISH','HINDI','PUNJABI','MATHS','EVS','SCIENCE','SOCIAL SCIENCE','COMPUTER','G.K.','SANSKRIT','PHYSICS','CHEMISTRY','BIOLOGY','ACCOUNTANCY','BUSINESS STUDIES','ECONOMICS','HISTORY','GEOGRAPHY','POLITICAL SCIENCE','SOCIOLOGY','PSYCHOLOGY','INFORMATICS PRACTICES','ARTIFICIAL INTELLIGENCE','PHYSICAL EDUCATION','ART / DRAWING','MUSIC','DANCE','MORAL EDUCATION','LIBRARY','OTHER'];
 const REASONS=['NOT WELL','URGENT WORK','CHILD NOT WELL','FAMILY MEMBER NOT WELL','DOCTOR APPOINTMENT','FAMILY FUNCTION','MARRIAGE IN FAMILY','DEATH IN FAMILY','BANK / GOVT. WORK','EXAM','OUT OF STATION','OTHER'];
@@ -166,16 +166,16 @@ function build(){
   }
   $('sheet').innerHTML=`
     <header><img src="crest.png?v=4" alt=""><div><h3>DASMESH PUBLIC SCHOOL<br>FARIDKOT</h3><b class="box">Leave Performa</b></div></header>
-    <p class="line it">Block ${f(block.value.replace(' BLOCK',''))}</p>
+    <p class="line it">Block ${f(block.value)}</p>
     <p class="line">Sir/Ma'am</p>
     <p class="line">I ${esc($('title').value)} ${f(val('name'),'big')} Designation ${f(chosen($('designation')))}</p>
     <p class="line">Subject ${f(isMother()?'MOTHER TEACHER':chosen($('subject')),'big')} Needs ${f(days.value,'mid')} day/days leave</p>
     <p class="line">on ${f(dmy(from.value))} to ${f(dmy(to.value))} No. of leaves (in month) ${f($('monthLeaves').value,'mid')}</p>
     <p class="line">Reason ${f(chosen($('reason')))}</p>
     <p class="it work-title">The amount of work to be done in my absence is given period wise below:</p>
-    <table><colgroup><col style="width:17%"><col style="width:10%"><col style="width:19%"><col style="width:27%"><col style="width:27%"></colgroup>
+    <table><colgroup><col style="width:17%"><col style="width:11%"><col style="width:22%"><col style="width:25%"><col style="width:25%"></colgroup>
       <thead><tr><th>Class/ Sec</th><th>Period</th><th>Subject</th><th>Topic to be taught</th><th>H.W. to be given</th></tr></thead>
-      <tbody>${body}<tr class="rest"><td style="height:calc(${Math.max(1,18-3*rows.length)}*var(--u))"></td><td></td><td></td><td></td><td></td></tr></tbody></table>
+      <tbody>${body}<tr class="rest"><td style="height:calc(${Math.max(.5,18-3.9*rows.length)}*var(--u))"></td><td></td><td></td><td></td><td></td></tr></tbody></table>
     <div class="signs it"><div><i>${today}</i>(Date)</div><div><i>${sign}</i>(Sig. of the teacher)</div><div><i></i>(Co-ordinator)</div><div><i></i>(Principal)</div></div>
     <div class="rules"><b>Note: As per C.B.S.E. Rules</b><ol><li>Leave cannot be claimed as a matter of right.</li><li>Grant of any leave shall depend on exigencies of the institution and shall be at the discretion of the Principal.</li></ol></div>`;
 }

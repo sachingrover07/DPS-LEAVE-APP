@@ -35,3 +35,9 @@ input,select{min-width:0}@media(max-width:520px){input[type=date]{padding:12px 6
 .topbar .brand{min-width:0}.install.go{background:#143b70;border-color:#143b70;color:#fff;white-space:nowrap;min-height:42px;flex:none;margin-left:8px}
 dialog{border:0;border-radius:16px;padding:22px;width:min(400px,calc(100vw - 32px));color:#17253a}dialog::backdrop{background:#0b1b3380}dialog h2{margin:0 0 10px;color:#143b70;font-size:20px}dialog ol{margin:0 0 18px;padding-left:22px;line-height:1.6}dialog li{margin-bottom:6px}dialog .submit{width:100%}
 @media print{dialog{display:none!important}}
+/* larger, darker performa text so it reads easily on paper and on a phone */
+.sheet{color:#000}.sheet>*{font-size:calc(2.5*var(--u))}.sheet .line{margin-top:calc(1.9*var(--u))}.sheet .fill,.sheet td,.sheet .signs i{color:#0a1d55}.sheet .fill{font-size:1.06em;border-bottom-width:1.5px}
+.sheet h3{font-size:calc(4.7*var(--u));white-space:nowrap}.sheet .box{font-size:calc(3.4*var(--u))}.sheet th{font-size:calc(2.35*var(--u));padding:calc(.7*var(--u)) calc(.3*var(--u))}.sheet td{font-size:calc(2.4*var(--u));padding:calc(.5*var(--u)) calc(.4*var(--u));line-height:1.2}
+.sheet .work-title{font-size:calc(2.4*var(--u));margin-top:calc(2.4*var(--u))}.sheet .fill.big{flex:1.25}.sheet:not(.group) .signs{margin-top:0}.sheet:not(.group) .signs i{height:calc(8*var(--u))}.sheet .rules{padding:calc(1.2*var(--u)) 0 calc(1.6*var(--u))}
+.sheet .signs{font-size:calc(2.4*var(--u))}.sheet .rules ol{font-size:calc(2.2*var(--u))}
+.sheet.group .line{font-size:calc(2.9*var(--u));margin-top:calc(4.6*var(--u))}.sheet.group h3{font-size:calc(4.7*var(--u))}.sheet.group .signs{font-size:calc(2.6*var(--u))}

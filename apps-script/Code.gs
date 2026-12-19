@@ -183,16 +183,16 @@ function performa_(r) {
   function line(parts) {
     return '<table width="100%" cellspacing="0" cellpadding="0" style="margin-top:14px"><tr>' + parts.map(function (p) {
       return p[1] === undefined ? '<td' + (p[2] ? ' width="' + p[2] + '%"' : '') + ' style="white-space:nowrap">' + p[0] + '</td>'
-        : '<td style="white-space:nowrap;padding-right:6px">' + p[0] + '</td><td width="' + p[2] + '%" style="border-bottom:1px solid #111;text-align:center;color:#12295c;font-weight:bold">' + (esc_(p[1]) || '&nbsp;') + '</td><td>&nbsp;</td>';
+        : '<td style="white-space:nowrap;padding-right:6px">' + p[0] + '</td><td width="' + p[2] + '%" style="border-bottom:1px solid #111;text-align:center;color:#0a1d55;font-weight:bold">' + (esc_(p[1]) || '&nbsp;') + '</td><td>&nbsp;</td>';
     }).join('') + '</tr></table>';
   }
   var sign = r.sign ? '<img src="' + r.sign + '" height="44">' : '&nbsp;';
   function signs(cols) {
     return '<table width="100%" style="margin-top:26px;text-align:center;font-style:italic;font-weight:bold"><tr>' + cols.map(function (c) {
-      return '<td valign="bottom" style="height:50px;color:#12295c;font-style:normal">' + (c[1] || '&nbsp;') + '</td>';
+      return '<td valign="bottom" style="height:50px;color:#0a1d55;font-style:normal">' + (c[1] || '&nbsp;') + '</td>';
     }).join('') + '</tr><tr>' + cols.map(function (c) { return '<td>(' + c[0] + ')</td>'; }).join('') + '</tr></table>';
   }
-  var logo = logo_(r.teaching ? 'crest.png' : 'crest-group.png'), block = r.block.replace(' BLOCK', ''), me = 'I ' + r.title;
+  var logo = logo_(r.teaching ? 'crest.png' : 'crest-group.png'), block = r.block, me = 'I ' + r.title;
   var body = r.teaching ?
     line([['<b><i>Block</i></b>', block, 88]]) + line([["Sir/Ma'am"]]) +
     line([[me, r.name, 48], ['Designation', r.designation, 28]]) +
@@ -200,17 +200,17 @@ function performa_(r) {
     line([['on', dmy_(r.from), 24], ['to', dmy_(r.to), 24], ['No. of leaves (in month)', r.monthLeaves, 12]]) +
     line([['Reason', r.reason, 86]]) +
     '<p style="margin-top:18px"><b><i>The amount of work to be done in my absence is given period wise below:</i></b></p>' +
-    grid_(r, 'font-size:12px;text-align:center') +
+    grid_(r, 'font-size:15px;text-align:center') +
     signs([['Date', dmy_(r.date)], ['Sig. of the teacher', sign], ['Co-ordinator'], ['Principal']]) +
-    '<p style="text-align:center;margin-top:16px"><b>Note: As per C.B.S.E. Rules</b></p><ol style="font-size:12px"><li>Leave cannot be claimed as a matter of right.</li><li>Grant of any leave shall depend on exigencies of the institution and shall be at the discretion of the Principal.</li></ol>' :
+    '<p style="text-align:center;margin-top:16px"><b>Note: As per C.B.S.E. Rules</b></p><ol style="font-size:14px"><li>Leave cannot be claimed as a matter of right.</li><li>Grant of any leave shall depend on exigencies of the institution and shall be at the discretion of the Principal.</li></ol>' :
     line([['<b><i>Block</i></b>', block, 88]]) + line([["Sir/Ma'am"]]) + line([[me, r.name, 90]]) + line([['Designation', r.designation, 82]]) +
     line([['Needs', r.days, 26], ['day/days leave on', dmy_(r.from), 36]]) + line([['to', dmy_(r.to), 40], ['&nbsp;', undefined, 54]]) + line([['Reason', r.reason, 86]]) +
     '<table width="100%" style="margin-top:18px"><tr><td valign="bottom" style="white-space:nowrap">Sig. of the teacher</td><td width="78%" style="border-bottom:1px solid #111;text-align:center">' + sign + '</td></tr></table>' +
     signs([['Date', dmy_(r.date)], ['Co-ordinator'], ['Principal']]);
-  return '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm}body{font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#111}</style></head><body>' +
+  return '<html><head><meta charset="utf-8"><style>@page{size:A4;margin:12mm}body{font-family:Arial,Helvetica,sans-serif;font-size:17px;color:#000}</style></head><body>' +
     '<div style="border:1px solid #111;padding:18px 22px"><table width="100%"><tr><td width="90">' + (logo ? '<img src="' + logo + '" width="80">' : '') +
-    '</td><td style="text-align:center;font-family:Georgia,serif;font-size:26px;font-weight:bold">' +
+    '</td><td style="text-align:center;font-family:Georgia,serif;font-size:29px;font-weight:bold">' +
     (r.teaching ? 'DASMESH PUBLIC SCHOOL<br>FARIDKOT' : 'DASMESH GROUP OF SCHOOLS<br>FDK/KKP/BRG') +
-    '</td></tr></table><table align="center" style="margin:10px auto"><tr><td style="border:2px solid #111;padding:4px 12px;font-size:18px;font-weight:bold">Leave Performa</td></tr></table>' +
+    '</td></tr></table><table align="center" style="margin:10px auto"><tr><td style="border:2px solid #111;padding:4px 12px;font-size:21px;font-weight:bold">Leave Performa</td></tr></table>' +
     body + '</div></body></html>';
 }
