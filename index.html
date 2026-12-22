@@ -92,7 +92,7 @@
     <section class="card application" id="applicationPreview" hidden>
       <div class="card-title"><h2>Your performa</h2><button id="printBtn" class="submit" type="button">Print / Save PDF</button></div>
       <div class="sendbox" id="sendBox" hidden>
-        <label>Your own code<input id="schoolCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <label>Your code<input id="schoolCode" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"><small class="hint">Your own code. If your name is not in the list yet, use the school code.</small></label>
         <button id="sendBtn" class="submit" type="button">Send to school</button>
         <p class="feedback" id="sendMsg" role="status" aria-live="polite"></p>
       </div>
@@ -100,7 +100,7 @@
     </section>
   </main>
   <dialog id="installHelp" aria-labelledby="installTitle"><h2 id="installTitle">Install DPS LEAVE</h2><ol id="installSteps"></ol><button id="installClose" class="submit" type="button">OK</button></dialog>
-  <script src="app.js?v=9"></script>
+  <script src="app.js?v=10"></script>
   <script src="record.js?v=7"></script>
 </body>
 </html>

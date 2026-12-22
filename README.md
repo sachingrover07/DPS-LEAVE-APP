@@ -23,7 +23,7 @@ Phone-friendly installable PWA starter for school staff leave requests.
 
 After changing `Code.gs`: paste it again, run `setup`, then Deploy > Manage deployments > Edit > Version: New version. This keeps the same address.
 
-The names, codes and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. A leave is accepted only when the name and that person's own code match. While the `Teachers` tab is empty the one school code in `Settings` works instead.
+The names, codes and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. A leave is accepted only when the name and that person's own code match. Staff who are not in the `Teachers` tab yet use the one school code in `Settings`; when everyone is listed, empty that code.
 
 The app shows matching names after 3 letters. Anyone with the app's link can search this way, so names, designations and blocks are not secret; codes are never sent to the app.
 

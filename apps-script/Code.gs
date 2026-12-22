@@ -21,7 +21,7 @@ function setup() {
   if (set.getLastRow() === 0) {
     set.getRange('B1:B2').setNumberFormat('@');
     set.getRange('A1:C2').setValues([
-      ['School code', '', 'Used only while the Teachers tab is empty. At least 6 letters or numbers.'],
+      ['School code', '', 'For staff who are not in the Teachers tab yet. At least 6 letters or numbers.'],
       ['Send email to', '', 'School email. For more than one, put a comma between them.']
     ]);
     set.getRange('A1:A2').setFontWeight('bold');
@@ -122,23 +122,24 @@ function receive_(e) {
   var set = ss.getSheetByName('Settings');
   var code = String(set.getRange('B1').getDisplayValue()).trim();
   var to = String(set.getRange('B2').getDisplayValue()).trim();
-  // With names in the Teachers tab each person needs their own code. Until then the school code works.
-  var people = staff_();
-  if (!people.length && code.length < 6) return { ok: false, error: 'setup' };
+  // A name in the Teachers tab needs its own code, also when Active is NO (then none works).
+  // Staff whose names are not there yet use the school code. Empty that code to stop this.
+  var name = norm_(d.name), same = staff_().filter(function (p) { return p.name === name; });
+  if (!same.length && code.length < 6) return { ok: false, error: 'setup' };
 
   // Too many wrong codes in 10 minutes: stop, so nobody can keep guessing.
   var cache = CacheService.getScriptCache(), wrong = Number(cache.get('wrong') || 0);
   if (wrong >= 30) return { ok: false, error: 'wait' };
   // Codes can be short, so one name also gets only 10 wrong tries in an hour.
-  var tries = 'wrong ' + norm_(d.name).slice(0, 60), wrongName = Number(cache.get(tries) || 0);
-  if (people.length && wrongName >= 10) return { ok: false, error: 'wait' };
+  var tries = 'wrong ' + name.slice(0, 60), wrongName = Number(cache.get(tries) || 0);
+  if (same.length && wrongName >= 10) return { ok: false, error: 'wait' };
   var typed = norm_(d.code), okCode;
-  if (people.length) {
-    okCode = people.some(function (p) { return p.active && p.code.length >= 5 && p.code === code_(typed) && p.name === norm_(d.name); });
+  if (same.length) {
+    okCode = same.some(function (p) { return p.active && p.code.length >= 5 && p.code === code_(typed); });
   } else okCode = typed === norm_(code);
   if (!okCode) {
     cache.put('wrong', String(wrong + 1), 600);
-    if (people.length) cache.put(tries, String(wrongName + 1), 3600);
+    if (same.length) cache.put(tries, String(wrongName + 1), 3600);
     return { ok: false, error: 'code' };
   }
 

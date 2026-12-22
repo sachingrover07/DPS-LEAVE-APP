@@ -154,7 +154,7 @@ async function findNames(q){
   clearTimeout(timer);
   if(ask!==nameAsk)return;
   found=res&&res.ok&&Array.isArray(res.names)?res.names:[];
-  namesHint.textContent=!res||!res.ok?'Names could not be loaded. You can type your full name.':found.length?'Tap your name in the list.':'No such name in the school list. Check the spelling or ask the school office.';
+  namesHint.textContent=!res||!res.ok?'Names could not be loaded. You can type your full name.':found.length?'Tap your name in the list.':'Your name is not in the list yet. Type your full name and use the school code.';
   showNames();
 }
 nameBox.addEventListener('input',()=>{
@@ -253,10 +253,10 @@ function newRequest(){
     periods:teaching()?work.filter(w=>w.on).map(({cls,per,sub,topic,hw})=>({cls,per,sub,topic,hw})):[],sign:signed?pad.toDataURL():''};
   sendBtn.disabled=false;sendBtn.textContent='Send to school';tell('');
 }
-const PROBLEMS={code:'The name or code is wrong. Pick your name from the list and type your own code. Ask the school office if you do not have one.',wait:'Too many wrong codes. Please try again after 1 hour.',setup:'The school has not finished the setup yet. Please print the performa for now.',bad:'The school could not read this request. Please make the performa again.'};
+const PROBLEMS={code:'The name or code is wrong. If your name is in the list, pick it and type your own code. If it is not, use the school code.',wait:'Too many wrong codes. Please try again after 1 hour.',setup:'Your name is not in the school list yet. Please tell the school office. Please print the performa for now.',bad:'The school could not read this request. Please make the performa again.'};
 sendBtn.addEventListener('click',async()=>{
   const code=val('schoolCode'),mine=request;
-  if(!code){tell('Please type your own code.');$('schoolCode').focus();return;}
+  if(!code){tell('Please type your code.');$('schoolCode').focus();return;}
   sendBtn.disabled=true;sendBtn.textContent='Sending…';tell('');
   let res;
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),60000);
