@@ -1,14 +1,16 @@
 /**
  * DPS LEAVE: saves each leave request in this Google Sheet, keeps the performa PDF in
  * Google Drive and emails it to the school.
- * 1. Run "setup" once.  2. Fill in the Settings tab.  3. Deploy as a web app.
- * Keep the school code only in the Settings tab, never in this file.
+ * 1. Run "setup" once.  2. Fill in the Settings and Teachers tabs.  3. Deploy as a web app.
+ * Keep names and codes only in the Sheet, never in this file.
  * @OnlyCurrentDoc
  */
 var APP = 'https://leave.stockmarketguruji.co.in/';
 var HEAD = ['Received', 'Name', 'Designation', 'Block', 'Subject', 'From', 'To', 'Days', 'Leaves in month', 'Reason', 'Periods', 'Email', 'ID', 'PDF'];
 var COL = { email: 12, id: 13, pdf: 14 }; // new columns go at the end, so old rows stay right
 var FOLDER = 'DPS Leave Performas';
+var STAFF = ['Name', 'Code', 'Title', 'Designation', 'Block', 'Active']; // the Teachers tab
+var BLOCKS = ['KG BLOCK', '1\u20132 BLOCK', '3\u20134 BLOCK', '5\u20136 BLOCK', '7\u20138 BLOCK', '9\u201310 BLOCK', 'XI\u2013XII BLOCK', 'NON-TEACHING'];
 
 function setup() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -19,19 +21,84 @@ function setup() {
   if (set.getLastRow() === 0) {
     set.getRange('B1:B2').setNumberFormat('@');
     set.getRange('A1:C2').setValues([
-      ['School code', '', 'At least 6 letters or numbers. Give it only to staff.'],
+      ['School code', '', 'Used only while the Teachers tab is empty. At least 6 letters or numbers.'],
       ['Send email to', '', 'School email. For more than one, put a comma between them.']
     ]);
     set.getRange('A1:A2').setFontWeight('bold');
     set.setColumnWidth(1, 130); set.setColumnWidth(2, 260); set.setColumnWidth(3, 380);
   }
+  var staff = ss.getSheetByName('Teachers') || ss.insertSheet('Teachers');
+  staff.getRange(1, 1, 1, STAFF.length).setValues([STAFF]).setFontWeight('bold').setBackground('#143b70').setFontColor('#ffffff');
+  staff.setFrozenRows(1);
+  var rows = staff.getMaxRows() - 1;
+  staff.getRange(2, 2, rows, 1).setNumberFormat('@');
+  [[3, ['Ms', 'Mr']], [5, BLOCKS], [6, ['YES', 'NO']]].forEach(function (c) {
+    staff.getRange(2, c[0], rows, 1).setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(c[1], true).build());
+  });
+  staff.setColumnWidth(1, 220); staff.setColumnWidth(4, 170); staff.setColumnWidth(5, 130);
+  makeCodes();
   // Asks for every permission now, so staff never meet a permission error later.
   MailApp.getRemainingDailyQuota();
   logo_('crest.png');
   folder_();
 }
 
-function doGet() { return ContentService.createTextOutput('DPS LEAVE is working.'); }
+function onOpen() { SpreadsheetApp.getUi().createMenu('DPS Leave').addItem('Make missing codes', 'makeCodes').addToUi(); }
+
+// Gives a new code to every name in the Teachers tab that has none. Old codes never change.
+function makeCodes() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Teachers');
+  if (!sheet || sheet.getLastRow() < 2) return;
+  var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getDisplayValues(), used = {};
+  rows.forEach(function (r) { used[norm_(r[1])] = true; });
+  rows.forEach(function (r, i) {
+    if (!norm_(r[0]) || norm_(r[1])) return;
+    var code;
+    do { code = newCode_(); } while (used[code]);
+    used[code] = true;
+    sheet.getRange(i + 2, 2).setNumberFormat('@').setValue(code);
+  });
+}
+
+// 6 letters and numbers, without the ones that look alike (0 O, 1 I L).
+function newCode_() {
+  var abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', hex = Utilities.getUuid().replace(/-/g, ''), out = '';
+  // The last 12 digits of a UUID are all random; two are used for each letter.
+  for (var i = 0; i < 6; i++) out += abc.charAt(parseInt(hex.substr(20 + i * 2, 2), 16) % abc.length);
+  return out;
+}
+
+function norm_(v) { return String(v === undefined || v === null ? '' : v).replace(/\s+/g, ' ').trim().toUpperCase(); }
+
+// A code of 5 digits must stay right when the Sheet drops its first zero (09123 becomes 9123).
+function code_(v) { v = norm_(v); return /^\d{1,4}$/.test(v) ? ('0000' + v).slice(-5) : v; }
+
+// Everyone in the Teachers tab. Active empty means YES.
+function staff_() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Teachers');
+  if (!sheet || sheet.getLastRow() < 2) return [];
+  return sheet.getRange(2, 1, sheet.getLastRow() - 1, STAFF.length).getDisplayValues().map(function (r) {
+    return { name: norm_(r[0]), code: norm_(r[1]) ? code_(r[1]) : '', title: norm_(r[2]) === 'MR' ? 'Mr' : norm_(r[2]) ? 'Ms' : '', designation: norm_(r[3]), block: norm_(r[4]), active: norm_(r[5]) !== 'NO' };
+  }).filter(function (p) { return p.name; });
+}
+
+// The app asks for names while a teacher types. This address is public, so it needs 3 letters,
+// gives only a few names and never gives a code.
+function doGet(e) {
+  var q = e && e.parameter && e.parameter.q;
+  if (q === undefined) return ContentService.createTextOutput('DPS LEAVE is working.');
+  try {
+    q = norm_(q);
+    if (q.length < 3 || q.length > 60) return reply_({ ok: true, names: [] });
+    // Names of the chosen block, in the order of the Sheet. Other blocks only when it has no match.
+    var all = staff_().filter(function (p) { return p.active && (' ' + p.name).indexOf(' ' + q) >= 0; });
+    var block = norm_(e.parameter.block), own = all.filter(function (p) { return p.block === block; });
+    return reply_({ ok: true, names: (own.length ? own : all).slice(0, 6).map(function (p) { return { name: p.name, title: p.title, designation: p.designation, block: p.block }; }) });
+  } catch (err) {
+    console.error(err);
+    return reply_({ ok: false, error: 'server' });
+  }
+}
 
 function doPost(e) {
   try {
@@ -55,13 +122,23 @@ function receive_(e) {
   var set = ss.getSheetByName('Settings');
   var code = String(set.getRange('B1').getDisplayValue()).trim();
   var to = String(set.getRange('B2').getDisplayValue()).trim();
-  if (code.length < 6) return { ok: false, error: 'setup' };
+  // With names in the Teachers tab each person needs their own code. Until then the school code works.
+  var people = staff_();
+  if (!people.length && code.length < 6) return { ok: false, error: 'setup' };
 
   // Too many wrong codes in 10 minutes: stop, so nobody can keep guessing.
   var cache = CacheService.getScriptCache(), wrong = Number(cache.get('wrong') || 0);
   if (wrong >= 30) return { ok: false, error: 'wait' };
-  if (String(d.code || '').trim().toUpperCase() !== code.toUpperCase()) {
+  // Codes can be short, so one name also gets only 10 wrong tries in an hour.
+  var tries = 'wrong ' + norm_(d.name).slice(0, 60), wrongName = Number(cache.get(tries) || 0);
+  if (people.length && wrongName >= 10) return { ok: false, error: 'wait' };
+  var typed = norm_(d.code), okCode;
+  if (people.length) {
+    okCode = people.some(function (p) { return p.active && p.code.length >= 5 && p.code === code_(typed) && p.name === norm_(d.name); });
+  } else okCode = typed === norm_(code);
+  if (!okCode) {
     cache.put('wrong', String(wrong + 1), 600);
+    if (people.length) cache.put(tries, String(wrongName + 1), 3600);
     return { ok: false, error: 'code' };
   }
 

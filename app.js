@@ -17,7 +17,7 @@ const TEACHING_JOBS=['TEACHER','PRT','TGT','PGT','DPE','COMPUTER TEACHER','MUSIC
 const OTHER_JOBS=['DPE','ADMIN','IT HEAD','EDP HEAD','SUPERVISOR','CLERK','ACCOUNTANT','RECEPTIONIST','COMPUTER OPERATOR','LIBRARIAN','LAB ATTENDANT','NURSE','PEON','DRIVER','CONDUCTOR','HELPER','SECURITY GUARD','GARDENER','SWEEPER','ELECTRICIAN','OTHER'];
 const SUBJECTS=['ENGLISH','HINDI','PUNJABI','MATHS','EVS','SCIENCE','SOCIAL SCIENCE','COMPUTER','G.K.','SANSKRIT','PHYSICS','CHEMISTRY','BIOLOGY','ACCOUNTANCY','BUSINESS STUDIES','ECONOMICS','HISTORY','GEOGRAPHY','POLITICAL SCIENCE','SOCIOLOGY','PSYCHOLOGY','INFORMATICS PRACTICES','ARTIFICIAL INTELLIGENCE','PHYSICAL EDUCATION','ART / DRAWING','MUSIC','DANCE','MORAL EDUCATION','LIBRARY','OTHER'];
 const REASONS=['NOT WELL','URGENT WORK','CHILD NOT WELL','FAMILY MEMBER NOT WELL','DOCTOR APPOINTMENT','FAMILY FUNCTION','MARRIAGE IN FAMILY','DEATH IN FAMILY','BANK / GOVT. WORK','EXAM','OUT OF STATION','OTHER'];
-const MOTHER_BLOCKS=['1–2 BLOCK','3–4 BLOCK']; /* classes 1 to 3 have mother teachers */
+const MOTHER_BLOCKS=['KG BLOCK','1–2 BLOCK','3–4 BLOCK']; /* nursery to class 3 have mother teachers */
 const opts=(list,first)=>`<option value="">${first}</option>`+list.map(v=>`<option>${v}</option>`).join('');
 /* "Other" opens a box to type in */
 function showOther(sel){const o=sel.parentElement.querySelector('.other');if(o){o.hidden=sel.value!=='OTHER';o.required=!o.hidden&&!sel.dataset.k;}}
@@ -122,12 +122,58 @@ function showTeach(){document.querySelectorAll('.teach').forEach(e=>e.hidden=!te
   if(editing<0&&!entryFilled())setEntry();
 }
 $('kind').addEventListener('change',showTeach);$('subject').addEventListener('change',showTeach);$('subjectOther').addEventListener('input',showTeach);
-block.addEventListener('change',()=>{showJobs();showTeach();});
+block.addEventListener('change',()=>{showJobs();showTeach();if(!namesBox.hidden)findNames(nameBox.value.trim());});
 showJobs();
 
 /* remembered details */
 try{const me=JSON.parse(localStorage.getItem(KEY)||'null');if(me)ME.forEach(k=>{if(me[k])$(k).value=me[k];if(k==='block')showJobs();});showOther($('designation'));}catch{}
 showTeach();
+
+/* names: the school's sheet gives the matching names while the teacher types */
+const nameBox=$('name'),namesBox=$('names'),namesHint=$('namesHint'),HINT=namesHint.textContent;
+let found=[],nameAt=-1,nameTimer,nameAsk=0;
+function closeNames(){namesBox.hidden=true;nameBox.setAttribute('aria-expanded','false');nameBox.removeAttribute('aria-activedescendant');nameAt=-1;}
+function showNames(){
+  namesBox.innerHTML=found.map((p,i)=>`<button type="button" role="option" tabindex="-1" id="name${i}" data-i="${i}">${esc(p.name)}<small>${esc([p.designation,p.block].filter(Boolean).join(', '))}</small></button>`).join('');
+  nameAt=-1;namesBox.hidden=!found.length;nameBox.setAttribute('aria-expanded',String(!!found.length));
+}
+function pickName(p){
+  clearTimeout(nameTimer);nameAsk++;
+  nameBox.value=p.name;if(p.title)$('title').value=p.title;
+  if([...block.options].some(o=>o.value&&o.value===p.block)){block.value=p.block;showJobs();showTeach();}
+  if(p.designation){
+    const d=$('designation'),known=[...d.options].some(o=>o.value===p.designation);
+    d.value=known?p.designation:'OTHER';if(!known)$('designationOther').value=p.designation;showOther(d);
+  }
+  closeNames();namesHint.textContent=HINT;stale();
+}
+async function findNames(q){
+  const ask=++nameAsk;let res;namesHint.textContent='Looking for your name…';
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),15000);
+  try{res=await (await fetch(`${SEND_URL}?q=${encodeURIComponent(q)}&block=${encodeURIComponent(block.value)}`,{signal:stop.signal})).json();}catch{}
+  clearTimeout(timer);
+  if(ask!==nameAsk)return;
+  found=res&&res.ok&&Array.isArray(res.names)?res.names:[];
+  namesHint.textContent=!res||!res.ok?'Names could not be loaded. You can type your full name.':found.length?'Tap your name in the list.':'No such name in the school list. Check the spelling or ask the school office.';
+  showNames();
+}
+nameBox.addEventListener('input',()=>{
+  clearTimeout(nameTimer);nameAsk++;closeNames();namesHint.textContent=HINT;
+  $('schoolCode').value=''; /* the code belongs to one name */
+  const q=nameBox.value.trim();
+  if(SEND_URL&&q.length>=3)nameTimer=setTimeout(()=>findNames(q),350);
+});
+nameBox.addEventListener('keydown',e=>{
+  if(namesBox.hidden)return;
+  if(e.key==='Escape')closeNames();
+  else if(e.key==='Enter'){e.preventDefault();if(nameAt>=0)pickName(found[nameAt]);}
+  else if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    e.preventDefault();nameAt=(nameAt+(e.key==='ArrowDown'?1:nameAt<0?0:-1)+found.length)%found.length;
+    [...namesBox.children].forEach((b,i)=>{b.classList.toggle('at',i===nameAt);b.setAttribute('aria-selected',String(i===nameAt));});
+    nameBox.setAttribute('aria-activedescendant','name'+nameAt);
+  }
+});
+namesBox.addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b)pickName(found[b.dataset.i]);});
 
 /* signature */
 const pad=$('sign'),ctx=pad.getContext('2d');let drawing=false,signed=false;
@@ -194,7 +240,7 @@ form.addEventListener('submit',e=>{
   $('applicationPreview').scrollIntoView({behavior:'smooth',block:'start'});
 });
 /* send to school */
-const CKEY='dps-leave-code',sendBtn=$('sendBtn'),sendMsg=$('sendMsg');let request=null;
+const CKEY='dps-leave-own-code',sendBtn=$('sendBtn'),sendMsg=$('sendMsg');let request=null;
 $('sendBox').hidden=!SEND_URL;$('notSending').hidden=!!SEND_URL;
 try{$('schoolCode').value=localStorage.getItem(CKEY)||'';}catch{}
 const tell=(t,ok)=>{sendMsg.textContent=t;sendMsg.classList.toggle('ok',!!ok);};
@@ -207,10 +253,10 @@ function newRequest(){
     periods:teaching()?work.filter(w=>w.on).map(({cls,per,sub,topic,hw})=>({cls,per,sub,topic,hw})):[],sign:signed?pad.toDataURL():''};
   sendBtn.disabled=false;sendBtn.textContent='Send to school';tell('');
 }
-const PROBLEMS={code:'The school code is wrong. Please check it with the school office.',wait:'Too many wrong codes. Please try again after 10 minutes.',setup:'The school has not finished the setup yet. Please print the performa for now.',bad:'The school could not read this request. Please make the performa again.'};
+const PROBLEMS={code:'The name or code is wrong. Pick your name from the list and type your own code. Ask the school office if you do not have one.',wait:'Too many wrong codes. Please try again after 1 hour.',setup:'The school has not finished the setup yet. Please print the performa for now.',bad:'The school could not read this request. Please make the performa again.'};
 sendBtn.addEventListener('click',async()=>{
   const code=val('schoolCode'),mine=request;
-  if(!code){tell('Please type the school code.');$('schoolCode').focus();return;}
+  if(!code){tell('Please type your own code.');$('schoolCode').focus();return;}
   sendBtn.disabled=true;sendBtn.textContent='Sending…';tell('');
   let res;
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),60000);

@@ -13,17 +13,19 @@ Phone-friendly installable PWA starter for school staff leave requests.
 
 ## Sending to the school
 
-`apps-script/Code.gs` runs inside the school's own Google Sheet. It checks the school code, saves the request in the `Leaves` tab, keeps the performa PDF in the `DPS Leave Performas` folder in Drive (linked from the row) and emails it to the school.
+`apps-script/Code.gs` runs inside the school's own Google Sheet. It checks the teacher's own code, saves the request in the `Leaves` tab, keeps the performa PDF in the `DPS Leave Performas` folder in Drive (linked from the row) and emails it to the school.
 
 1. In the school's Google account make a new Google Sheet, then open Extensions > Apps Script and paste `apps-script/Code.gs`.
 2. Run `setup` once and allow the permissions.
-3. Fill in the school code and email in the `Settings` tab of the Sheet.
+3. Fill in the email in the `Settings` tab. Put the staff names in the `Teachers` tab, with a code of at least 5 letters or numbers for each. The menu DPS Leave > Make missing codes fills the empty ones. Give each person only their own code. Set Active to NO to stop a code.
 4. Deploy > New deployment > Web app, "Execute as: Me", "Who has access: Anyone".
 5. Put the web app address in `SEND_URL` at the top of `app.js`. While it is empty the app only prints.
 
 After changing `Code.gs`: paste it again, run `setup`, then Deploy > Manage deployments > Edit > Version: New version. This keeps the same address.
 
-The school code and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. The code keeps outsiders out; it does not prove which staff member sent a request.
+The names, codes and email stay in the Sheet. Never put them, passwords or keys in this repository: it is public. A leave is accepted only when the name and that person's own code match. While the `Teachers` tab is empty the one school code in `Settings` works instead.
+
+The app shows matching names after 3 letters. Anyone with the app's link can search this way, so names, designations and blocks are not secret; codes are never sent to the app.
 
 ## Run locally
 
